@@ -45,6 +45,9 @@ def test_render_page_full(client, owner):
         assets.asset_version(),
     ]:
         assert part in html
+    assert html.index("/static/js/parse_html.js") < html.index(
+        "/static/vendor/htmx-4.0.1.min.js"
+    )
     assert re.search(r"<body [^>]*hx-headers:inherited=", html)
     today = html.split('href="/"')[1].split(">")[0]
     assert 'aria-current="page"' in today
