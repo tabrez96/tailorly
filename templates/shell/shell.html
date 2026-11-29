@@ -29,6 +29,7 @@
     <p id="announce" class="sr-only" aria-live="polite"></p>
 {% endblock %}
 {% block head_scripts %}
+    <script defer src="{% static 'js/parse_html.js' %}"></script>
     <script defer src="{% static 'vendor/htmx-4.0.1.min.js' %}"></script>
     <script defer src="{% static 'js/app.js' %}"></script>
     <script defer src="{% static 'js/product_editor.js' %}"></script>

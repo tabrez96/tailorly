@@ -26,6 +26,51 @@ def _nav(page, label):
     return page.locator(".nav__item", has_text=label)
 
 
+# Behave like Chromium 143: parseHTMLUnsafe exists but rejects (html, {}).
+REJECTING_PARSE = """
+(() => {
+  const real = Document.parseHTMLUnsafe;
+  Document.parseHTMLUnsafe = function (html, options) {
+    if (arguments.length > 1) {
+      throw new TypeError(
+        "Failed to execute 'parseHTMLUnsafe' on 'Document': Overload resolution failed."
+      );
+    }
+    if (real) return real.call(this, html);
+    return new DOMParser().parseFromString(html, "text/html");
+  };
+})();
+"""
+
+
+def test_link_swaps_when_parse_html_unsafe_rejects_options(live_server, signed_in):
+    _, page = signed_in("employee")
+    _link_employee()
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.add_init_script(REJECTING_PARSE)
+    page.goto(live_server.url + "/my-work/")
+    page.evaluate("window.__marker = 1")
+    _nav(page, "My pay").click()
+    page.wait_for_url("**/my-pay/")
+    page.wait_for_selector("h1:has-text('My pay')")
+    assert page.evaluate("window.__marker") == 1
+    assert errors == []
+
+
+def test_sheet_opens_when_parse_html_unsafe_rejects_options(live_server, signed_in):
+    _, page = signed_in("owner")
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.add_init_script(REJECTING_PARSE)
+    page.goto(live_server.url + "/styleguide/shell/")
+    page.wait_for_function("window.htmx && window.Alpine?.store('shell')")
+    page.get_by_role("button", name="Open sample sheet").click()
+    page.wait_for_selector("dialog#sheet[open]")
+    assert page.get_by_role("button", name="Save").is_visible()
+    assert errors == []
+
+
 def test_tab_swaps_page_in_place(live_server, signed_in):
     _, page = signed_in("employee")
     _link_employee()
