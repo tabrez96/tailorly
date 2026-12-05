@@ -13,7 +13,7 @@ from staff.attendance import first_name, parse_decimal
 
 QTY_INVALID = "Enter a quantity above zero, like 0.8."
 CENT = Decimal("0.01")
-SEND_NO_PHONE = "Add a phone number on S07 first."
+SEND_NO_PHONE = "Add a phone number on the customer's page first."
 WORDS = ("one", "two", "three", "four", "five", "six", "seven", "eight", "nine")
 
 

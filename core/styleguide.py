@@ -39,7 +39,7 @@ class ControlsForm(forms.Form):
         label="Send invoice on WhatsApp",
         required=False,
         disabled=True,
-        help_text="Add a phone number on S07 first.",
+        help_text="Add a phone number on the customer's page first.",
     )
     place = forms.ChoiceField(
         label="Place in queue",
