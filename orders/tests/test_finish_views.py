@@ -2,9 +2,11 @@ from decimal import Decimal
 
 import pytest
 from django.test import Client
+from django.utils.html import escape
 
 from accounts.roles import EMPLOYEE, add_to_role
 from catalog.models import ProductOption
+from orders import finishing
 from orders.models import MaterialLine, Order, Payment
 from orders.tests.conftest import make_order
 from orders.tests.test_finishing import blouse_order
@@ -263,7 +265,9 @@ def test_ready_sheet_send_disabled_without_phone(owner_client, customer):
     customer.save()
     body = owner_client.get(ready_url(send_order(customer)), **HX).content.decode()
     assert "disabled" in body.split('name="send_invoice"')[1].split(">")[0]
-    assert "Add a phone number on S07 first." in body
+    assert escape(finishing.SEND_NO_PHONE) in body
+    assert "customer&#x27;s page first." in body
+    assert "S07" not in body
 
 
 def test_ready_sheet_free_order_has_no_send_checkbox(owner_client, customer):

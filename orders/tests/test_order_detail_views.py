@@ -5,10 +5,12 @@ import pytest
 from django.contrib.auth.models import User
 from django.test import Client
 from django.utils import timezone
+from django.utils.html import escape
 
 from accounts.roles import EMPLOYEE, add_to_role
 from catalog.models import Product
 from customers.models import MeasurementSet
+from orders import finishing
 from orders.models import Order, OrderItem, Payment
 from orders.tests.conftest import make_employee, make_order
 
@@ -285,7 +287,8 @@ def test_send_invoice_disabled_without_phone(owner_client, customer):
     customer.save()
     order = make_order(customer, 1, status="ready")
     body = owner_client.get(url(order)).content.decode()
-    assert "Add a phone number on S07 first." in body
+    assert escape(finishing.SEND_NO_PHONE) in body
+    assert "S07" not in body
     button = body.split('id="send-invoice-btn"')[1].split(">")[0]
     assert "disabled" in button
 
